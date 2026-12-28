@@ -1,0 +1,33 @@
+name: Armar Sorhoa App portable
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar Electron y armar portable
+        shell: pwsh
+        run: |
+          $url = "https://github.com"
+          Invoke-WebRequest -Uri $url -OutFile "electron.zip"
+          Expand-Archive -Path "electron.zip" -DestinationPath "SorhoaApp"
+          Rename-Item -Path "SorhoaApp\electron.exe" -NewName "Sorhoa App.exe"
+          Remove-Item -Path "SorhoaApp\resources\default_app.asar" -Force
+          Copy-Item -Path "app.asar" -Destination "SorhoaApp\resources\app.asar" -Force
+          Compress-Archive -Path "SorhoaApp\*" -DestinationPath "Sorhoa-App-Portable.zip" -Force
+
+      - name: Publicar Release en GitHub
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.10
+          name: Sorhoa App v1.0.10
+          files: |
+            Sorhoa-App-Portable.zip
+            app.asar
