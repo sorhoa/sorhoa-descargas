@@ -1,0 +1,17 @@
+name: Compilar instalador Sorhoa App
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar Inno Setup
+        run: choco install innosetup --version=6.5.4 --allow-downgrade -y --no-progress
+      - name: Compilar
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" instalador.iss'
+      - name: Publicar en Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "instalador-${{ github.run_number }}" salida/instalar-SorhoaApp-v1.9.0.exe app.asar --title "Sorhoa App 1.9.0" --notes "Instalador de Sorhoa App"
